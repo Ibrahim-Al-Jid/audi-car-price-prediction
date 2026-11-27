@@ -1,0 +1,8 @@
+Model,MAE,RMSE,R2,MAPE_%
+Random forest,1632.6474,2516.5104,0.9575,7.4431
+Random forest (tuned),1632.6474,2516.5104,0.9575,7.4431
+Gradient boosting (tuned),1567.526,2690.8627,0.9514,6.9379
+Decision tree,2022.4251,2998.3623,0.9397,9.4167
+Gradient boosting,1712.6085,3064.7214,0.937,7.4402
+Ridge regression,2107.4813,3075.3838,0.9365,9.2865
+Baseline (median price),8341.0238,12599.7641,-0.0657,39.588

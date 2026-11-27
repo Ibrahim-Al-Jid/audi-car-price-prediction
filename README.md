@@ -1,162 +1,76 @@
-# 🚗 Audi Car Price Prediction
+# Audi Used-Car Price Prediction
 
-## 📌 Project Overview
+**English** | [العربية](README.ar.md)
 
-This project focuses on predicting the selling price of Audi cars using supervised regression techniques.
+Predict the asking price (in GBP) of a used Audi from its model, age, mileage, road tax, fuel economy, engine size, fuel type and transmission. The project compares five regression models with cross-validation and reports honest errors in pounds.
 
-The objective is to build and compare multiple regression models to accurately estimate vehicle prices based on various features.
+![Predicted vs actual price](results/predicted_vs_actual.png)
 
-This project demonstrates a complete end-to-end regression pipeline including data cleaning, feature engineering, model training, and evaluation.
+## Results
 
----
+Held-out test set (2,103 cars, never used for training or tuning):
 
-## 🎯 Business Problem
+| Model | MAE (GBP) | RMSE (GBP) | R² | MAPE |
+| --- | ---: | ---: | ---: | ---: |
+| Random forest | 1,633 | 2,517 | 0.957 | 7.4% |
+| Gradient boosting (tuned) | 1,568 | 2,691 | 0.951 | 6.9% |
+| Decision tree | 2,022 | 2,998 | 0.940 | 9.4% |
+| Gradient boosting (default) | 1,713 | 3,065 | 0.937 | 7.4% |
+| Ridge regression | 2,107 | 3,075 | 0.937 | 9.3% |
+| Baseline (always the median price) | 8,341 | 12,600 | -0.066 | 39.6% |
 
-Accurate car price prediction helps:
+- A typical prediction is off by about GBP 1,600 (about 7%). Guessing the median price is off by about GBP 8,300.
+- Price is driven mainly by car age, engine size and fuel economy, then mileage and model.
+- The model is least accurate (in pounds) on the pricier Q7, A7 and A8.
+- The first version of this project deleted 42% of the rows with IQR outlier trimming, including every expensive car. That model scores MAE 1,371 on its own easy test set, but on the full market its R² drops to 0.68. See section 8 of the notebook.
 
-- Buyers evaluate fair market value
-- Sellers set competitive prices
-- Dealerships optimize inventory pricing
-- Improve decision-making using data
+Cross-validation results are in [`results/cv_results.csv`](results/cv_results.csv) and test results in [`results/test_results.csv`](results/test_results.csv).
 
-The goal is to predict the **car price** based on vehicle attributes.
+## Method in short
 
----
+1. Clean: remove 103 duplicate rows and 52 cars with an engine size of 0, strip spaces from text values. No outlier removal.
+2. Split 80/20 first. Scaling and one-hot encoding sit inside a scikit-learn `Pipeline`, so nothing leaks from the test set.
+3. Predict `log(price)` and convert back to pounds (price is right-skewed).
+4. Compare models with 5-fold cross-validation, tune the forest and gradient boosting with randomized search, then score once on the test set.
 
-## 📊 Dataset
+More detail: [docs/methodology.md](docs/methodology.md).
 
-**Dataset Name:** Audi Cars Dataset  
+## Dataset
 
-The dataset includes features such as:
+[`data/audi.csv`](data/audi.csv): 10,668 listings of used Audis (model year up to 2020) with `model`, `year`, `price`, `transmission`, `mileage`, `fuelType`, `tax`, `mpg` and `engineSize`. Source: the original repository did not record it. The columns match the public "100,000 UK Used Car Data set" on Kaggle (Audi file), which is most likely where it came from.
 
-- Model
-- Year
-- Engine size
-- Fuel type
-- Transmission
-- Mileage
-- Tax
-- MPG
-- Price (Target Variable)
-
-**Target Variable:**  
-`price` → Continuous numerical value
-
----
-
-## ⚙️ Technologies & Libraries Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-
----
-
-## 🧠 Machine Learning Pipeline
-
-### 1️⃣ Data Preprocessing
-- Handling missing values
-- Removing outliers using IQR method
-- Encoding categorical variables
-- Feature scaling
-- Train/Test split
-
-### 2️⃣ Models Implemented
-
-- Linear Regression
-- Decision Tree Regressor
-- Random Forest Regressor
-
-### 3️⃣ Evaluation Metrics
-
-- Mean Squared Error (MSE)
-- Root Mean Squared Error (RMSE)
-- R² Score
-
----
-
-## 📈 Workflow
-
-1. Data Loading
-2. Exploratory Data Analysis (EDA)
-3. Data Cleaning
-4. Outlier Removal
-5. Feature Engineering
-6. Model Training
-7. Model Evaluation
-8. Model Comparison
-
----
-
-## 📊 Key Results
-
-- Random Forest showed superior performance compared to Linear Regression
-- Outlier removal improved overall model accuracy
-- Tree-based models captured nonlinear relationships effectively
-- R² score demonstrated strong explanatory power
-
----
-
-## 🚀 How to Run the Project
-
-1️⃣ Clone the repository:
+## Project structure
 
 ```
-
-git clone [https://github.com/your-username/Machine-Learning-Projects.git](https://github.com/your-username/Machine-Learning-Projects.git)
-
+audi-car-price-prediction/
+├── data/audi.csv
+├── notebooks/01_audi_price_prediction.ipynb   # executed, outputs included
+├── src/audi_price.py                          # reusable pipeline, runs end to end
+├── results/                                   # metrics and figure
+├── docs/methodology.md
+├── requirements.txt
+└── README.md / README.ar.md
 ```
 
-2️⃣ Navigate to the regression folder:
+## Run it
 
-```
-
-cd regression-audi-prices
-
-```
-
-3️⃣ Install required dependencies:
-
-```
-
+```bash
+git clone https://github.com/Ibrahim-Al-Jid/audi-car-price-prediction.git
+cd audi-car-price-prediction
 pip install -r requirements.txt
-
+python src/audi_price.py          # about 1 minute, rewrites results/
+jupyter notebook notebooks/01_audi_price_prediction.ipynb
 ```
 
-4️⃣ Run the notebook:
+## Limits and next steps
 
-```
+- One snapshot of the market (cars up to 2020), no trim level, options or condition, and few rows for rare high-end models. Re-train on current data before using it for real pricing.
+- Next: trim and condition features, target encoding for `model`, quantile regression for price ranges, a small Streamlit app.
 
-jupyter notebook audi_car_price_prediction.ipynb
+## Author
 
+Built by [Ibrahim Hamdy](https://github.com/Ibrahim-Al-Jid). [Zeinab Ahmed](https://github.com/ZeinbAhmed21) is a collaborator on this repository.
 
-```
+Part of my machine learning projects, see [Machine-Learning-Portfolio](https://github.com/Ibrahim-Al-Jid/Machine-Learning-Portfolio).
 
-## 📁 Project Structure
-
-```
-regression-audi-prices/
-│
-├── audi_car_price_prediction.ipynb
-├── dataset/
-└── README.md
-
-```
-
-
-## 🔎 Future Improvements
-
-- Hyperparameter tuning (GridSearchCV / RandomizedSearchCV)
-- Feature importance analysis
-- Cross-validation for robust evaluation
-- Try Gradient Boosting / XGBoost
-- Deploy the model using Streamlit or Flask
-
----
-
-## 👤 Authors
-- Zeinab Ahmed
-- Ibrahim Hamdy
+Released under the [MIT License](LICENSE).
